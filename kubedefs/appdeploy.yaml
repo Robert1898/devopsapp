@@ -1,0 +1,30 @@
+apiVersion: apps/v1        # Specifică versiunea API a Kubernetes folosită pentru resursa Deployment.
+kind: Deployment           # Tipul resursei — aici este un Deployment (gestionează crearea și actualizarea pod-urilor).
+metadata:
+  name: vproapp             # Numele Deployment-ului — va apărea în kubectl get deployments.
+spec:
+  selector:                # Definește cum identifică Deployment-ul ce pod-uri îi aparțin.
+    matchLabels:
+      app: vproapp          # Deployment-ul gestionează doar pod-urile care au eticheta "app: vpromc".
+  replicas: 1              # Spune că vrem doar 1 pod în acest Deployment (poți crește numărul pentru scalare).
+  template:                # Șablonul după care se vor crea pod-urile.
+    metadata:
+      labels:
+        app: vproapp        # Eticheta aplicată fiecărui pod creat (trebuie să corespundă cu selectorul de mai sus).
+    spec:
+      containers:          # Lista containerelor care vor rula în interiorul fiecărui pod.
+      - name: vproapp        # Numele containerului (intern, pentru identificare în pod).
+        image: vprocontainers/vprofileapp   # Imaginea Docker folosită. Aici este serverul de cache Memcached.
+        ports:             # Definim porturile expuse de container.
+        - name: vproapp-port    # Numele portului (poți să-l folosești în alte resurse, gen Service).
+          containerPort: 8080 # Portul pe care Memcached ascultă în interiorul containerului.
+      initContainers:
+      - name: init-mydb  # Numele containerului de inițializare.
+        image: busybox        # Imaginea Docker folosită pentru containerul de inițializare.
+        command: ['sh', '-c', 'until nslookup vprodb.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)'] # Comanda care va rula în containerul de inițializare.
+      - name: init-memcache  # Numele containerului de inițializare.
+        image: busybox        # Imaginea Docker folosită pentru containerul de inițializare.
+        command: ['sh', '-c', 'until nslookup vprocache01.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)']
+      - name: init-rabbitmq  # Numele containerului de inițializare.
+        image: busybox        # Imaginea Docker folosită pentru containerul de inițializare.
+        command: ['sh', '-c', 'until nslookup vpromq01.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)']

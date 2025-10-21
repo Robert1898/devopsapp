@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vproapp-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/regex: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: vproapp.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: vproapp
+            port:
+              number: 8080
+        
+    

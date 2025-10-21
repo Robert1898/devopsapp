@@ -1,0 +1,20 @@
+apiVersion: apps/v1        # Specifică versiunea API a Kubernetes folosită pentru resursa Deployment.
+kind: Deployment           # Tipul resursei — aici este un Deployment (gestionează crearea și actualizarea pod-urilor).
+metadata:
+  name: vpromc             # Numele Deployment-ului — va apărea în kubectl get deployments.
+spec:
+  selector:                # Definește cum identifică Deployment-ul ce pod-uri îi aparțin.
+    matchLabels:
+      app: vpromc          # Deployment-ul gestionează doar pod-urile care au eticheta "app: vpromc".
+  replicas: 1              # Spune că vrem doar 1 pod în acest Deployment (poți crește numărul pentru scalare).
+  template:                # Șablonul după care se vor crea pod-urile.
+    metadata:
+      labels:
+        app: vpromc        # Eticheta aplicată fiecărui pod creat (trebuie să corespundă cu selectorul de mai sus).
+    spec:
+      containers:          # Lista containerelor care vor rula în interiorul fiecărui pod.
+      - name: vpromc        # Numele containerului (intern, pentru identificare în pod).
+        image: memcached   # Imaginea Docker folosită. Aici este serverul de cache Memcached.
+        ports:             # Definim porturile expuse de container.
+        - name: vpromc-port    # Numele portului (poți să-l folosești în alte resurse, gen Service).
+          containerPort: 11211 # Portul pe care Memcached ascultă în interiorul containerului.
